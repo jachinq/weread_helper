@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"regexp"
+	"strings"
 	"sync"
 	"time"
 )
@@ -93,7 +95,11 @@ func (c *Client) Call(apiName string, params map[string]any) (map[string]any, er
 	}
 
 	if upgrade, ok := data["upgrade_info"]; ok && upgrade != nil {
-		return nil, &APIError{Code: 426, Message: "微信读书 API 需要升级 skill_version", Upgrade: upgrade}
+		return nil, &APIError{
+			Code:    426,
+			Message: skillUpgradeMessage(ver, upgrade),
+			Upgrade: upgrade,
+		}
 	}
 
 	if code, ok := asInt(data["errcode"]); ok && code != 0 {
@@ -168,9 +174,87 @@ func asInt(v any) (int, bool) {
 	}
 }
 
+var skillVersionPattern = regexp.MustCompile(`\d+\.\d+(?:\.\d+)?`)
+
+func skillUpgradeMessage(current string, upgrade any) string {
+	target, hint := upgradeTarget(current, upgrade)
+	cur := strings.TrimSpace(current)
+	if cur == "" {
+		cur = "（空）"
+	}
+	msg := "微信读书 API 需要升级 skill_version：当前 " + cur
+	if target != "" {
+		msg += "，请在设置中改为 " + target
+	}
+	if hint != "" {
+		msg += "。官方提示：" + truncateRunes(hint, 160)
+	}
+	return msg
+}
+
+func upgradeTarget(current string, upgrade any) (target, hint string) {
+	switch v := upgrade.(type) {
+	case string:
+		hint = strings.TrimSpace(v)
+		return versionFromText(hint, current), hint
+	case map[string]any:
+		hint = strings.TrimSpace(stringField(v, "message"))
+		for _, key := range []string{
+			"required_version",
+			"latest_version",
+			"target_version",
+			"new_version",
+			"skill_version",
+			"version",
+		} {
+			if ver := versionField(stringField(v, key)); ver != "" {
+				return ver, hint
+			}
+		}
+		return versionFromText(hint, current), hint
+	default:
+		return "", ""
+	}
+}
+
+func stringField(m map[string]any, key string) string {
+	s, _ := m[key].(string)
+	return s
+}
+
+func versionField(s string) string {
+	matches := skillVersionPattern.FindAllString(strings.TrimSpace(s), -1)
+	if len(matches) == 1 {
+		return matches[0]
+	}
+	return ""
+}
+
+func versionFromText(text, current string) string {
+	matches := skillVersionPattern.FindAllString(text, -1)
+	current = strings.TrimSpace(current)
+	for _, m := range matches {
+		if m != current {
+			return m
+		}
+	}
+	if len(matches) == 1 {
+		return matches[0]
+	}
+	return ""
+}
+
 func truncate(s string, n int) string {
 	if len(s) <= n {
 		return s
 	}
 	return s[:n]
+}
+
+func truncateRunes(s string, n int) string {
+	r := []rune(s)
+	if len(r) <= n {
+		return s
+	}
+	return string(r[:n]) + "…"
 }
