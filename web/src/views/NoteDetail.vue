@@ -221,6 +221,10 @@ function wereadUrl() {
   return `https://weread.qq.com/web/bookDetail/${encodeURIComponent(id)}`
 }
 
+function doubanUrl() {
+  return `https://search.douban.com/book/subject_search?search_text=${encodeURIComponent(title.value)}`
+}
+
 function lockScroll(lock: boolean) {
   document.documentElement.style.overflow = lock ? 'hidden' : ''
 }
@@ -664,16 +668,31 @@ onMounted(() => {
               <div v-else class="cover" aria-hidden="true">书</div>
             </div>
             <div class="sheet-body">
-              <a
-                id="book-intro-title"
-                class="sheet-title"
-                :href="wereadUrl()"
-                target="_blank"
-                rel="noopener noreferrer"
-                :title="'在微信读书打开《' + title + '》'"
-              >
-                {{ title }}
-              </a>
+              <p class="sheet-title-row">
+                <a
+                  id="book-intro-title"
+                  class="sheet-title"
+                  :href="wereadUrl()"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  :title="'在微信读书打开《' + title + '》'"
+                >
+                  {{ title }}
+                </a>
+                <a
+                  class="sheet-douban"
+                  :href="doubanUrl()"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  :title="'在豆瓣搜索《' + title + '》'"
+                  :aria-label="'在豆瓣搜索《' + title + '》'"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="10.5" cy="10.5" r="6.25" fill="none" stroke="currentColor" stroke-width="1.7" />
+                    <path d="M15.2 15.2 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                  </svg>
+                </a>
+              </p>
               <p class="sheet-author">{{ author }}</p>
               <p v-if="category || publisher" class="sheet-meta">
                 <span v-if="category">{{ category }}</span>

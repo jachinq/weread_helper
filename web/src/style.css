@@ -2707,12 +2707,19 @@ body.slip-lightbox-lock {
   box-shadow: 8px 12px 0 color-mix(in srgb, var(--color-accent) 22%, transparent);
 }
 
+.sheet-title-row {
+  margin: 0;
+  padding-right: 2.6em;
+  font-size: 26px;
+  line-height: 1.3;
+}
+
 .sheet-title {
   display: inline;
   margin: 0;
   font-family: var(--font-display);
-  font-size: 26px;
-  line-height: 1.3;
+  font-size: 1em;
+  line-height: inherit;
   color: var(--color-text);
   border-bottom: 1px solid transparent;
 }
@@ -2720,6 +2727,27 @@ body.slip-lightbox-lock {
 .sheet-title:hover {
   color: var(--color-accent);
   border-bottom-color: var(--color-accent);
+}
+
+.sheet-douban {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.05em;
+  height: 1.05em;
+  margin-left: 0.28em;
+  vertical-align: -0.08em;
+  color: var(--color-text-muted);
+  border-radius: 999px;
+}
+
+.sheet-douban svg {
+  width: 0.72em;
+  height: 0.72em;
+}
+
+.sheet-douban:hover {
+  color: var(--color-accent);
 }
 
 .sheet-author,
