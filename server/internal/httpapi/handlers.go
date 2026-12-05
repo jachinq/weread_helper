@@ -709,6 +709,7 @@ func (s *Server) syncStart(c *gin.Context) {
 		"dirtyTotal":    st.DirtyTotal,
 		"dirtyDone":     st.DirtyDone,
 		"currentBookId": st.CurrentBook,
+		"skillNotice":   st.SkillNotice,
 	})
 }
 

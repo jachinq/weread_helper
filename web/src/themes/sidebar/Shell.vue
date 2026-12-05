@@ -73,6 +73,10 @@ const { route, status, syncingClick, navClass, onSync, formatRelativeSyncTime, f
           <button class="btn" type="button" @click="dismissNudge">知道了</button>
         </span>
       </p>
+      <p v-if="status?.skillNotice" class="banner nudge" role="status">
+        <span>{{ status.skillNotice }}</span>
+        <RouterLink class="btn" to="/settings">去设置</RouterLink>
+      </p>
       <p v-if="status?.lastError" class="error" role="alert">上次同步失败：{{ status.lastError }}</p>
       <main id="main" tabindex="-1">
         <RouterView v-slot="{ Component }">

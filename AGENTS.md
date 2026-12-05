@@ -2,7 +2,7 @@
 
 个人自用的微信读书笔记与阅读统计工具。前后端分离：Go BFF 持有 API Key，前端只请求本服务 `/api`，不直连微信读书。
 
-凭证来自 [微信读书 Skills API Key](https://weread.qq.com/r/weread-skills)。可写入 `server/.env` 的 `WEREAD_API_KEY`（库中尚无 Key 时会加密入库作为种子），或在前端「设置」页填写。之后以 SQLite `app_settings` 为准。官方接口说明见仓库根目录 `docs/weread_API.md`（Gateway `skill_version` 当前为 `1.0.4`）。
+凭证来自 [微信读书 Skills API Key](https://weread.qq.com/r/weread-skills)。可写入 `server/.env` 的 `WEREAD_API_KEY`（库中尚无 Key 时会加密入库作为种子），或在前端「设置」页填写。之后以 SQLite `app_settings` 为准。官方接口说明见仓库根目录 `docs/weread_API.md`（Gateway `skill_version` 当前为 `1.0.6`）。
 
 ## 当前已实现
 
@@ -95,7 +95,7 @@ web (Vite :5173)  --/api-->  server (Gin :8080 + SQLite)  --Bearer wrk-*-->  i.w
 - 所有官方调用：`POST` Gateway，JSON 顶层带 `api_name`、`skill_version` 和业务参数，不要包进 `params`/`body`。
 - **不要统一字段大小写**：`/book/info`、`/book/bookmarklist` 用 `bookId`；`/review/list/mine` 必须用 `bookid`。
 - `/user/notebooks` 用 `lastSort` 游标，不用 offset。
-- `errcode != 0` 或存在 `upgrade_info` 视为失败，不要当成功数据。
+- `errcode != 0` 视为失败。`upgrade_info` 是非阻塞升级提示：去掉该字段后，同一回包里的业务数据照常使用，并提示以后可在设置里更新 `skill_version`。
 - 划线接口名是 `/book/bookmarklist`，返回的是划线不是书签。
 - `reviewCount` = 想法，`noteCount` = 划线，`bookmarkCount` = 书签数量。
 - 读接口走本地库；写官方只发生在同步任务，以及统计页按需拉取历史年/月/周快照。

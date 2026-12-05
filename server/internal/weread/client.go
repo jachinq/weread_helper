@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"log"
 	"net/http"
 	"regexp"
 	"strings"
@@ -13,11 +14,12 @@ import (
 )
 
 type Client struct {
-	mu           sync.Mutex
-	http         *http.Client
-	gatewayURL   string
-	apiKey       string
-	skillVersion string
+	mu            sync.Mutex
+	http          *http.Client
+	gatewayURL    string
+	apiKey        string
+	skillVersion  string
+	upgradeNotice string
 }
 
 func New(gatewayURL, apiKey, skillVersion string) *Client {
@@ -95,11 +97,10 @@ func (c *Client) Call(apiName string, params map[string]any) (map[string]any, er
 	}
 
 	if upgrade, ok := data["upgrade_info"]; ok && upgrade != nil {
-		return nil, &APIError{
-			Code:    426,
-			Message: skillUpgradeMessage(ver, upgrade),
-			Upgrade: upgrade,
-		}
+		c.noteUpgrade(ver, upgrade)
+		delete(data, "upgrade_info")
+	} else {
+		c.clearUpgradeNotice()
 	}
 
 	if code, ok := asInt(data["errcode"]); ok && code != 0 {
@@ -176,16 +177,40 @@ func asInt(v any) (int, bool) {
 
 var skillVersionPattern = regexp.MustCompile(`\d+\.\d+(?:\.\d+)?`)
 
+func (c *Client) UpgradeNotice() string {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.upgradeNotice
+}
+
+func (c *Client) noteUpgrade(current string, upgrade any) {
+	msg := skillUpgradeMessage(current, upgrade)
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.upgradeNotice == msg {
+		return
+	}
+	c.upgradeNotice = msg
+	log.Printf("weread: %s", msg)
+}
+
+func (c *Client) clearUpgradeNotice() {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.upgradeNotice = ""
+}
+
 func skillUpgradeMessage(current string, upgrade any) string {
 	target, hint := upgradeTarget(current, upgrade)
 	cur := strings.TrimSpace(current)
 	if cur == "" {
 		cur = "（空）"
 	}
-	msg := "微信读书 API 需要升级 skill_version：当前 " + cur
-	if target != "" {
-		msg += "，请在设置中改为 " + target
+	msg := "微信读书提示 skill_version 可升级：当前 " + cur
+	if target != "" && target != cur {
+		msg += "，可在设置中改为 " + target
 	}
+	msg += "。当次返回的数据仍可使用"
 	if hint != "" {
 		msg += "。官方提示：" + truncateRunes(hint, 160)
 	}

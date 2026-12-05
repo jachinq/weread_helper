@@ -141,6 +141,7 @@ export type SyncStatus = {
   dirtyTotal?: number
   dirtyDone?: number
   currentBookId?: string
+  skillNotice?: string
 }
 
 export type ShelfBook = {

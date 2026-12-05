@@ -41,6 +41,7 @@ type Status struct {
 	DirtyTotal  int    `json:"dirtyTotal"`
 	DirtyDone   int    `json:"dirtyDone"`
 	CurrentBook string `json:"currentBookId"`
+	SkillNotice string `json:"skillNotice,omitempty"`
 }
 
 func New(client *weread.Client, st *store.Store, interval time.Duration) *Job {
@@ -83,6 +84,7 @@ func (j *Job) Status() Status {
 		DirtyTotal:  j.dirtyTotal,
 		DirtyDone:   j.dirtyDone,
 		CurrentBook: j.currentBook,
+		SkillNotice: j.client.UpgradeNotice(),
 	}
 }
 

@@ -1,6 +1,6 @@
 # 微信读书 API 接口文档
 
-**API 版本：1.0.4**
+**API 版本：1.0.6**
 
 官方项目：
 
@@ -31,7 +31,7 @@ POST https://i.weread.qq.com/api/agent/gateway
 官方明确要求每次请求都携带：
 
 ```json
-"skill_version": "1.0.4"
+"skill_version": "1.0.6"
 ```
 
 并且业务参数必须直接放在 JSON 顶层，不能放进 `params`、`data`、`body` 等对象中。([GitHub][1])
@@ -71,7 +71,7 @@ import requests
 
 class WeReadAPI:
     BASE_URL = "https://i.weread.qq.com/api/agent/gateway"
-    VERSION = "1.0.4"
+    VERSION = "1.0.6"
 
     def __init__(self, api_key: str):
         self.session = requests.Session()
@@ -194,7 +194,7 @@ print(result)
   "keyword": "三体",
   "scope": 10,
   "count": 10,
-  "skill_version": "1.0.4"
+  "skill_version": "1.0.6"
 }
 ```
 
@@ -212,6 +212,7 @@ results[]
         searchIdx
         bookInfo
             bookId
+            readerLink
             deepLink
             title
             author
@@ -252,7 +253,7 @@ newRating = 0 ~ 100
 {
   "api_name": "/book/info",
   "bookId": "330006912",
-  "skill_version": "1.0.4"
+  "skill_version": "1.0.6"
 }
 ```
 
@@ -267,7 +268,8 @@ newRating = 0 ~ 100
 | 字段                | 说明    |
 | ----------------- | ----- |
 | `bookId`          | 书籍 ID |
-| `deepLink`        | 阅读链接  |
+| `readerLink`      | 阅读器直达链接，展示为打开阅读 |
+| `deepLink`        | 书籍详情链接；没有 `readerLink` 时作为查看详情 |
 | `title`           | 书名    |
 | `author`          | 作者    |
 | `translator`      | 译者    |
@@ -296,7 +298,7 @@ newRating = 0 ~ 100
 {
   "api_name": "/book/chapterinfo",
   "bookId": "330006912",
-  "skill_version": "1.0.4"
+  "skill_version": "1.0.6"
 }
 ```
 
@@ -346,7 +348,7 @@ chapterUid
 {
   "api_name": "/book/getprogress",
   "bookId": "330006912",
-  "skill_version": "1.0.4"
+  "skill_version": "1.0.6"
 }
 ```
 
@@ -389,7 +391,7 @@ progress = 0 ~ 100
 ```json
 {
   "api_name": "/shelf/sync",
-  "skill_version": "1.0.4"
+  "skill_version": "1.0.6"
 }
 ```
 
@@ -413,6 +415,7 @@ bookCount
 
 ```text
 bookId
+readerLink
 deepLink
 title
 author
@@ -504,7 +507,7 @@ overall
 {
   "api_name": "/readdata/detail",
   "mode": "monthly",
-  "skill_version": "1.0.4"
+  "skill_version": "1.0.6"
 }
 ```
 
@@ -565,7 +568,7 @@ totalReadTime
 {
   "api_name": "/user/notebooks",
   "count": 100,
-  "skill_version": "1.0.4"
+  "skill_version": "1.0.6"
 }
 ```
 
@@ -618,7 +621,7 @@ reviewCount + noteCount + bookmarkCount
 {
   "api_name": "/user/notebooks",
   "count": 100,
-  "skill_version": "1.0.4"
+  "skill_version": "1.0.6"
 }
 ```
 
@@ -641,7 +644,7 @@ books[-1].sort
   "api_name": "/user/notebooks",
   "count": 100,
   "lastSort": 1234567890,
-  "skill_version": "1.0.4"
+  "skill_version": "1.0.6"
 }
 ```
 
@@ -667,7 +670,7 @@ books[-1].sort
 {
   "api_name": "/book/bookmarklist",
   "bookId": "330006912",
-  "skill_version": "1.0.4"
+  "skill_version": "1.0.6"
 }
 ```
 
@@ -715,7 +718,7 @@ markText
   "api_name": "/review/list/mine",
   "bookid": "330006912",
   "count": 100,
-  "skill_version": "1.0.4"
+  "skill_version": "1.0.6"
 }
 ```
 
@@ -795,7 +798,7 @@ synckey
   "api_name": "/book/underlines",
   "bookId": "330006912",
   "chapterUid": 123456,
-  "skill_version": "1.0.4"
+  "skill_version": "1.0.6"
 }
 ```
 
@@ -844,7 +847,7 @@ underlines[]
   "api_name": "/book/bestbookmarks",
   "bookId": "330006912",
   "chapterUid": 0,
-  "skill_version": "1.0.4"
+  "skill_version": "1.0.6"
 }
 ```
 
@@ -921,7 +924,7 @@ totalCount
       "synckey": 0
     }
   ],
-  "skill_version": "1.0.4"
+  "skill_version": "1.0.6"
 }
 ```
 
@@ -981,7 +984,7 @@ reviews[]
 {
   "api_name": "/review/single",
   "reviewId": "123456789",
-  "skill_version": "1.0.4"
+  "skill_version": "1.0.6"
 }
 ```
 
@@ -1045,7 +1048,7 @@ synckey
   "count": 20,
   "maxIdx": 0,
   "synckey": 0,
-  "skill_version": "1.0.4"
+  "skill_version": "1.0.6"
 }
 ```
 
@@ -1114,7 +1117,7 @@ reviews[]
   "api_name": "/book/recommend",
   "count": 12,
   "maxIdx": 0,
-  "skill_version": "1.0.4"
+  "skill_version": "1.0.6"
 }
 ```
 
@@ -1123,6 +1126,7 @@ reviews[]
 ```text
 books[]
     bookId
+    readerLink
     deepLink
     title
     author
@@ -1166,7 +1170,7 @@ books[]
   "bookId": "330006912",
   "count": 12,
   "maxIdx": 0,
-  "skill_version": "1.0.4"
+  "skill_version": "1.0.6"
 }
 ```
 
@@ -1282,16 +1286,10 @@ Skill Markdown 本质上可以看作**这套 API 的官方调用说明和工作�
 当前：
 
 ```text
-1.0.4
+1.0.6
 ```
 
-以后官方升级后可能变成：
-
-```text
-1.0.5
-```
-
-官方要求，如果接口返回：
+官方如果在回包里附带 `upgrade_info`，它只是非阻塞升级提示。同一份回包里的业务数据照常使用，再提示以后可以把 `skill_version` 改成官方当前版本。不要把当次请求当成失败，也不要为此重试。([GitHub][1])
 
 ```json
 {
@@ -1300,8 +1298,6 @@ Skill Markdown 本质上可以看作**这套 API 的官方调用说明和工作�
   }
 }
 ```
-
-应该先处理升级提示，而不是继续执行原请求。([GitHub][1])
 
 ### ③ `bookId` 和 `bookid` 不要自行统一
 

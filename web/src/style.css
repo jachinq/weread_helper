@@ -536,9 +536,14 @@ a {
     grid-template-columns: 240px minmax(0, 1fr);
   }
 
+  .detail-rail .book-hero-wrap {
+    margin-bottom: 20px;
+  }
+
+  .detail-rail .book-hero-wrap .book-hero,
   .detail-rail .book-hero {
     flex-direction: column;
-    margin-bottom: 20px;
+    margin-bottom: 0;
   }
 
   .detail-rail .book-hero .page-title {
@@ -847,6 +852,22 @@ a {
   margin: 0 0 12px;
   line-height: 1.9;
   color: var(--cream);
+}
+
+.book-hero-wrap {
+  margin-bottom: 28px;
+}
+
+.book-hero-wrap .book-hero {
+  margin-bottom: 0;
+}
+
+.reader-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin-top: 10px;
 }
 
 .book-hero {
@@ -2769,6 +2790,11 @@ body.slip-lightbox-lock {
 .sheet-hint {
   margin-top: 18px;
   letter-spacing: 0.08em;
+}
+
+.sheet-reader {
+  display: inline-flex;
+  margin-top: 14px;
 }
 
 .settings-form {

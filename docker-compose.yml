@@ -19,7 +19,7 @@ services:
       GIN_MODE: release
       WEREAD_API_KEY: ${WEREAD_API_KEY:-}
       SETTINGS_ENCRYPT_KEY: ${SETTINGS_ENCRYPT_KEY:-}
-      SKILL_VERSION: ${SKILL_VERSION:-1.0.4}
+      SKILL_VERSION: ${SKILL_VERSION:-1.0.6}
       GATEWAY_URL: ${GATEWAY_URL:-https://i.weread.qq.com/api/agent/gateway}
       SYNC_INTERVAL: ${SYNC_INTERVAL:-6h}
     volumes:

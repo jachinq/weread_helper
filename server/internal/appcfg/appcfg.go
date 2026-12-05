@@ -2,6 +2,7 @@ package appcfg
 
 import (
 	"fmt"
+	"log"
 	"net/url"
 	"strings"
 	"time"
@@ -12,7 +13,9 @@ import (
 )
 
 const (
-	DefaultSkillVersion     = "1.0.4"
+	DefaultSkillVersion     = "1.0.6"
+	legacySkillVersion      = "1.0.4"
+	skillVersionLegacySeen  = "skill_version_legacy_seen"
 	DefaultGatewayURL       = "https://i.weread.qq.com/api/agent/gateway"
 	DefaultSyncInterval     = "6h"
 	DefaultSiteTitle        = "纸间笔记"
@@ -96,6 +99,9 @@ func ValidateGateway(raw string) error {
 func LoadRuntime(st *store.Store, encKey []byte, env config.Config) (Runtime, error) {
 	row, err := st.LoadAppSettings()
 	if err != nil {
+		return Runtime{}, err
+	}
+	if err := reconcileSkillVersion(st, &row); err != nil {
 		return Runtime{}, err
 	}
 
@@ -226,6 +232,24 @@ func Save(st *store.Store, encKey []byte, skill, gateway, interval, title, theme
 		SyncInterval: d,
 		SiteTitle:    title,
 	}, nil
+}
+
+func reconcileSkillVersion(st *store.Store, row *store.AppSettings) error {
+	seen, err := st.GetSetting(skillVersionLegacySeen)
+	if err != nil {
+		return err
+	}
+	if strings.TrimSpace(row.SkillVersion) == legacySkillVersion && seen == "" {
+		if err := st.SetSetting("skill_version", DefaultSkillVersion); err != nil {
+			return err
+		}
+		row.SkillVersion = DefaultSkillVersion
+		log.Printf("skill_version %s 已对齐到官方 %s", legacySkillVersion, DefaultSkillVersion)
+	}
+	if seen == "" {
+		return st.SetSetting(skillVersionLegacySeen, "1")
+	}
+	return nil
 }
 
 func or(vals ...string) string {

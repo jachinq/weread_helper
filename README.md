@@ -157,7 +157,7 @@ docker run --name weread -d -p 8080:8080 \
 | `WEB_DIR` | `/app/web` | 前端静态目录；为空则不托管页面 |
 | `LISTEN_ADDR` | `:8080` | 监听地址 |
 | `TZ` | `Asia/Shanghai` | 时区（影响当日摘抄按本地日期缓存） |
-| `SKILL_VERSION` | `1.0.4` | Gateway skill 版本 |
+| `SKILL_VERSION` | `1.0.6` | Gateway skill 版本 |
 | `GATEWAY_URL` | 官方 Gateway | Agent Gateway 地址 |
 | `SYNC_INTERVAL` | `6h` | 同步过期提醒阈值 |
 

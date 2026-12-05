@@ -214,6 +214,15 @@ const intro = computed(() => String(book.value['intro'] || '').trim())
 const publisher = computed(() => String(book.value['publisher'] || '').trim())
 const category = computed(() => String(book.value['category'] || '').trim())
 
+function openableWereadLink(raw: unknown) {
+  if (typeof raw !== 'string') return ''
+  const url = raw.trim()
+  if (/^https?:\/\//i.test(url) || /^weread:\/\//i.test(url)) return url
+  return ''
+}
+
+const readerUrl = computed(() => openableWereadLink(book.value['readerLink']))
+
 function wereadUrl() {
   const raw = book.value['deepLink']
   if (typeof raw === 'string' && /^https?:\/\//i.test(raw)) return raw
@@ -515,6 +524,7 @@ onMounted(() => {
     <template v-else-if="data">
       <div class="detail-layout">
         <aside class="detail-rail">
+          <div class="book-hero-wrap">
           <button
             class="book-hero"
             type="button"
@@ -546,6 +556,15 @@ onMounted(() => {
               </div>
             </div>
           </button>
+          <a
+            v-if="readerUrl"
+            class="btn reader-link"
+            :href="readerUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            :aria-label="'在阅读器打开《' + title + '》'"
+          >阅读直达</a>
+          </div>
           <nav v-if="data.chapters.length" class="toc" aria-label="章节目录">
             <h3>目录</h3>
             <button
@@ -699,6 +718,14 @@ onMounted(() => {
                 <span v-if="category && publisher"> · </span>
                 <span v-if="publisher">{{ publisher }}</span>
               </p>
+              <a
+                v-if="readerUrl"
+                class="btn sheet-reader"
+                :href="readerUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+                :aria-label="'在阅读器打开《' + title + '》'"
+              >阅读直达</a>
               <p class="sheet-intro">{{ intro || '这本书还没有简介。同步后如果官方有 intro，会显示在这里。' }}</p>
               <p class="sheet-hint">点击书名，前往微信读书</p>
             </div>
